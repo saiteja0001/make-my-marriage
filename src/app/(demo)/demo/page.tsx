@@ -1,82 +1,74 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { EventList, TaskList } from "./_components/wedding-lists";
 import { demoWedding, formatDemoDate } from "@/app/_data/demo-wedding";
+import { formatInr } from "@/lib/inr";
+import { daysUntilWedding, formatWeddingDate } from "@/modules/wedding/wedding-date";
+import { WeddingCountdown } from "../../(dashboard)/app/wedding-countdown";
+import styles from "../../(dashboard)/app/dashboard.module.css";
+import { expenseTotal, peopleAttending, vendors } from "./_data/workspace";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Saiteja & Jyothika · Demo workspace" };
 
-const daysToGo =
-  (Date.parse(demoWedding.date) - Date.parse(demoWedding.asOfDate)) / 86_400_000;
-const completedTasks = demoWedding.tasks.filter((task) => task.status === "Completed");
-const upcomingTasks = demoWedding.tasks.filter(
-  (task) => task.status !== "Completed" && task.dueDate >= demoWedding.asOfDate,
-);
-const upcomingEvents = demoWedding.events.filter(
-  (event) => event.date >= demoWedding.asOfDate,
-);
-const stats = [
-  { label: "Wedding events", value: demoWedding.events.length },
-  { label: "Tasks completed", value: `${completedTasks.length} of ${demoWedding.tasks.length}` },
-  { label: "Guest groups", value: demoWedding.guests.totalGroups },
-  { label: "RSVP responses", value: demoWedding.guests.responseCount },
-];
+export default function DemoDashboard() {
+  const { couple, date, location, timeZone, events, tasks, guests } = demoWedding;
+  const metrics = [
+    { label: "Events", value: events.length, link: "View events", href: "/demo/events" },
+    { label: "Tasks completed", value: `${tasks.filter(({ status }) => status === "Completed").length} / ${tasks.length}`, link: "View tasks", href: "/demo/tasks" },
+    { label: "Guest groups", value: guests.totalGroups, link: "View guest list", href: "/demo/guests" },
+    { label: "RSVP responses", value: guests.responseCount, link: `${peopleAttending} people attending`, href: "/demo/guests/rsvps" },
+    { label: "Total expenses", value: formatInr(expenseTotal), link: "View expenses", href: "/demo/expenses" },
+    { label: "Active vendors", value: vendors.length, link: "View vendors", href: "/demo/vendors" },
+  ];
 
-export default function DashboardPage() {
-  return (
-    <div className="space-y-6">
-      <h1 className="font-display text-4xl tracking-tight text-pine sm:text-5xl">Dashboard</h1>
-      <section
-        aria-label="Wedding overview"
-        className="grid items-center gap-5 rounded-2xl bg-pine p-5 text-white sm:grid-cols-[1fr_auto] sm:px-8 sm:py-7"
-      >
-        <div>
-          <h2 className="font-display text-3xl tracking-tight sm:text-4xl">{demoWedding.couple}</h2>
-          <p className="mt-2 text-base text-white/85">
-            <time dateTime={demoWedding.date}>
-              {formatDemoDate(demoWedding.date, { day: "numeric", month: "long", year: "numeric" })}
-            </time>
-            {" · "}{demoWedding.location}
-          </p>
+  return <main className={styles.overview}>
+    <section className={styles.hero} aria-labelledby="demo-couple">
+      <div className={styles.heroDetails}>
+        <h1 id="demo-couple">{couple}</h1>
+        <dl className={styles.details}>
+          <div><dt>Wedding date</dt><dd><time dateTime={date}>{formatWeddingDate(date)}</time></dd></div>
+          <div><dt>Location</dt><dd>{location}</dd></div>
+        </dl>
+        <p className={styles.description}>Explore a sample wedding, from planning the ceremonies to sharing photos with guests.</p>
+        <div className={styles.actions}>
+          <Link href="/demo/edit" className={styles.primaryAction}>Wedding details</Link>
+          <Link href="/demo/members" className={styles.secondaryAction}>Wedding members</Link>
         </div>
-        <div className="w-fit rounded-xl bg-white/10 px-4 py-2.5 sm:min-w-28 sm:text-center">
-          <p className="font-display text-3xl leading-none">{daysToGo}</p>
-          <p className="mt-1 text-sm text-white/85">days to go</p>
-        </div>
-      </section>
-
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(({ label, value }) => (
-          <div key={label} className="panel p-3.5 sm:p-5">
-            <dt className="text-sm font-medium text-muted">{label}</dt>
-            <dd className="mt-1.5 font-display text-3xl tracking-tight text-pine">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <section aria-labelledby="upcoming-events" className="panel">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-4 sm:px-5">
-            <h2 id="upcoming-events" className="font-display text-2xl tracking-tight text-pine">
-              Upcoming events
-            </h2>
-            <Link href="/demo/events" className="rounded-sm text-sm font-semibold text-clay hover:underline">
-              All events
-            </Link>
-          </div>
-          <EventList events={upcomingEvents.slice(0, 3)} />
-        </section>
-        <section aria-labelledby="upcoming-tasks" className="panel">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-4 sm:px-5">
-            <h2 id="upcoming-tasks" className="font-display text-2xl tracking-tight text-pine">
-              Upcoming tasks
-            </h2>
-            <Link href="/demo/tasks" className="rounded-sm text-sm font-semibold text-clay hover:underline">
-              All tasks
-            </Link>
-          </div>
-          <TaskList tasks={upcomingTasks.slice(0, 3)} />
-        </section>
       </div>
+      <div className={styles.countdownPanel}>
+        <Image src="/wedding-hero.jpg" alt="" fill preload sizes="(min-width: 64rem) 35vw, 94vw" className={styles.heroImage} />
+        <WeddingCountdown weddingDate={date} timeZone={timeZone} initialDays={daysUntilWedding(date, timeZone)} />
+        <p className={styles.timeZone}>{timeZone}</p>
+      </div>
+    </section>
+
+    <section className={styles.summary} aria-labelledby="demo-planning">
+      <div className={styles.sectionHeading}><h2 id="demo-planning">Planning at a glance</h2></div>
+      <dl className={styles.metrics}>{metrics.map(({ label, value, link, href }) =>
+        <div key={href} className={styles.metric}><dt>{label}</dt><dd>{value}
+          <Link href={href} className={styles.metricLink}>{link}</Link>
+        </dd></div>)}</dl>
+    </section>
+
+    <div className={styles.planningLists}>
+      <section className={styles.planningCard} aria-labelledby="demo-schedule">
+        <div className={styles.sectionHeading}><h2 id="demo-schedule">Wedding schedule</h2></div>
+        <ul className={styles.previewList}>{events.map((event) =>
+          <li key={event.id}><time dateTime={event.date} className={styles.eventDate}>
+            <span>{formatDemoDate(event.date, { month: "short" })}</span>
+            <strong>{formatDemoDate(event.date, { day: "numeric" })}</strong>
+          </time><div>
+            <h3><Link href={`/demo/events#${event.id}`}>{event.name}</Link></h3><p>{event.time} · {event.venue}</p>
+          </div></li>)}</ul>
+      </section>
+      <section className={styles.planningCard} aria-labelledby="demo-tasks">
+        <div className={styles.sectionHeading}><h2 id="demo-tasks">Open tasks</h2></div>
+        <ul className={styles.previewList}>{tasks.filter(({ status }) => status !== "Completed").map((task) =>
+          <li key={task.id} className={styles.task}><div>
+            <h3><Link href={`/demo/tasks#${task.id}`}>{task.name}</Link></h3>
+            <p>{task.assignee} · Due {formatWeddingDate(task.dueDate)}</p>
+          </div><span className={styles.taskStatus}>{task.status}</span></li>)}</ul>
+      </section>
     </div>
-  );
+  </main>;
 }

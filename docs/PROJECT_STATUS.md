@@ -4,6 +4,25 @@ Track major Make My Marriage milestones here. Update the relevant entry as a
 feature progresses, and record what was delivered, how it was verified, and
 any pending integration work.
 
+## Public demo workspace refresh — complete
+
+- Updated the public previews and demo workspace to feature Saiteja and
+  Jyothika, with the current workspace header, navigation, dashboard styling,
+  and time-zone-aware countdown.
+- Added sample guest groups and RSVP summaries, invitation delivery and the
+  guest RSVP view, expenses, vendor discovery, gallery sharing and printable
+  QR, wedding details, setup, and members. Events and tasks remain available
+  from their existing demo URLs.
+- Demo records are fixtures. The RSVP form and email simulation update local
+  UI state, the gallery QR opens the sample gallery, and selected upload
+  files stay on the visitor’s device. Real wedding data and sending providers
+  are outside the demo. Sample RSVP and settings submissions are enabled
+  after the browser has attached the form handlers.
+- Passed lint, TypeScript, and the production build. Verified all 15 demo
+  URLs and checked navigation, filters, invitations, RSVP, settings, and the
+  gallery QR in Chrome at 320, 390, and 1440 pixels. The demo made no app API
+  requests during the browser checks.
+
 ## Project scaffold — complete
 
 - Set up the Next.js App Router application with TypeScript, Tailwind,

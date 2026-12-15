@@ -31,7 +31,7 @@ export function WorkspacePreview() {
       <div className={styles.previewBody}>
         <aside className={styles.previewSidebar}>
           <div className={styles.previewIdentity}>
-            <span className={styles.coupleMark} aria-hidden="true">P&amp;A</span>
+            <span className={styles.coupleMark} aria-hidden="true">S&amp;J</span>
             <div>
               <strong>{couple}</strong>
               <span>{location}</span>

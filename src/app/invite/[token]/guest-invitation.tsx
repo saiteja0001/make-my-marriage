@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { formatEventDay, formatEventTimeRange, weddingTimeZoneLabel } from "@/modules/events/wedding-time";
 import type { PublicInvitation } from "@/modules/guests/invitations";
 import { rsvpUpdatesChannel } from "@/modules/guests/rsvp-updates";
@@ -15,7 +16,9 @@ type Problem = { message: string; field?: "status" | "attendingCount" };
 
 const emptyChoices: Choices = { status: "", count: "1" };
 
-export function GuestInvitation({ initial, token }: { initial: PublicInvitation; token: string }) {
+export function GuestInvitation({ initial, token, demo }: { initial: PublicInvitation } &
+  ({ token: string; demo?: false } | { token?: never; demo: true })) {
+  const hydrated = useHydrated();
   const [invitation, setInvitation] = useState(initial);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -24,7 +27,7 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
   const channel = useRef<BroadcastChannel | null>(null);
   const activeRead = useRef<AbortController | null>(null);
   const writing = useRef(false);
-  const endpoint = `/api/public/invitations/${encodeURIComponent(token)}`;
+  const endpoint = token ? `/api/public/invitations/${encodeURIComponent(token)}` : null;
   const { wedding, guest, events } = invitation;
   const choices = draft ?? emptyChoices;
   const showForm = guest.rsvpStatus === "PENDING" || draft !== null;
@@ -39,7 +42,7 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
     : problem?.field === "attendingCount" ? problem.message : undefined;
 
   const refresh = useCallback(async () => {
-    if (writing.current) return;
+    if (!endpoint || writing.current) return;
     activeRead.current?.abort();
     const read = new AbortController();
     activeRead.current = read;
@@ -55,6 +58,7 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
   }, [endpoint]);
 
   useEffect(() => {
+    if (!endpoint) return;
     const onFocus = () => { if (document.visibilityState === "visible") void refresh(); };
     channel.current = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(rsvpUpdatesChannel);
     channel.current?.addEventListener("message", onFocus);
@@ -69,7 +73,7 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("pageshow", onFocus);
     };
-  }, [refresh]);
+  }, [endpoint, refresh]);
 
   function change(next: Choices) {
     setDraft((current) => ({ ...next, revision: current?.revision ?? guest.revision }));
@@ -97,6 +101,16 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
     }
     if (tooMany) {
       showError({ field: "attendingCount", message: countError || "Review your party size." });
+      return;
+    }
+
+    if (!endpoint) {
+      setInvitation((previous) => ({ ...previous, guest: {
+        ...previous.guest, rsvpStatus: parsed.data.status, attendingCount: parsed.data.attendingCount,
+        revision: previous.guest.revision + 1,
+      } }));
+      setDraft(null);
+      requestAnimationFrame(() => document.getElementById("rsvp-confirmation")?.focus());
       return;
     }
 
@@ -138,8 +152,9 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
   }
 
   if (unavailable) return <UnavailableInvitation />;
-  const couple = `${wedding.brideName} & ${wedding.groomName}`;
-  const monogram = `${Array.from(wedding.brideName)[0] ?? ""}${Array.from(wedding.groomName)[0] ?? ""}`;
+  const names = demo ? [wedding.groomName, wedding.brideName] : [wedding.brideName, wedding.groomName];
+  const couple = names.join(" & ");
+  const monogram = names.map((name) => Array.from(name)[0] ?? "").join("");
   return (
     <main className={styles.invitation}>
       <header className={styles.hero}>
@@ -183,6 +198,7 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
 
         <section id="rsvp" className={styles.rsvp} aria-labelledby="rsvp-title">
           <h2 id="rsvp-title">{showForm ? "Will you be attending?" : "Your RSVP"}</h2>
+          {demo && <p>Sample invitation. Your response stays on this page.</p>}
           {showForm ? (
             <form method="post" onSubmit={submit} aria-busy={saving} noValidate>
               <fieldset className={styles.fields} disabled={saving}>
@@ -231,7 +247,7 @@ export function GuestInvitation({ initial, token }: { initial: PublicInvitation;
                   setDraft((current) => current && { ...current, revision: guest.revision });
                   setProblem(null);
                 }}>Keep my choices</button> :
-                  <button key="save" type="submit" disabled={saving} className={styles.primary}>
+                    <button key="save" type="submit" disabled={saving || (demo && !hydrated)} className={styles.primary}>
                     {saving ? "Submitting…" : problem && !problem.field ? "Try again"
                       : guest.rsvpStatus === "PENDING" ? "Submit RSVP" : "Save response"}
                   </button>}

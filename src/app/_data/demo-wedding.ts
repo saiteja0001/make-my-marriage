@@ -23,22 +23,24 @@ const events: WeddingEvent[] = [
 ];
 
 const tasks: WeddingTask[] = [
-  { id: "tasting", name: "Confirm the menu tasting", dueDate: "2027-01-10", assignee: "Princi", status: "In progress" },
-  { id: "guest-list", name: "Review the family guest list", dueDate: "2027-01-12", assignee: "Akshay", status: "To do" },
-  { id: "photography", name: "Share the photo checklist", dueDate: "2027-01-15", assignee: "Princi", status: "To do" },
-  { id: "music", name: "Confirm the Sangeet playlist", dueDate: "2027-01-20", assignee: "Akshay", status: "To do" },
-  { id: "venue", name: "Book the wedding venue", dueDate: "2026-12-15", assignee: "Akshay", status: "Completed" },
-  { id: "dates", name: "Confirm the ceremony dates", dueDate: "2026-12-20", assignee: "Princi", status: "Completed" },
+  { id: "tasting", name: "Confirm the menu tasting", dueDate: "2027-01-10", assignee: "Jyothika", status: "In progress" },
+  { id: "guest-list", name: "Review the family guest list", dueDate: "2027-01-12", assignee: "Saiteja", status: "To do" },
+  { id: "photography", name: "Share the photo checklist", dueDate: "2027-01-15", assignee: "Jyothika", status: "To do" },
+  { id: "music", name: "Confirm the Sangeet playlist", dueDate: "2027-01-20", assignee: "Saiteja", status: "To do" },
+  { id: "venue", name: "Book the wedding venue", dueDate: "2026-12-15", assignee: "Saiteja", status: "Completed" },
+  { id: "dates", name: "Confirm the ceremony dates", dueDate: "2026-12-20", assignee: "Jyothika", status: "Completed" },
 ];
 
 export const demoWedding = {
-  couple: "Princi & Akshay",
+  couple: "Saiteja & Jyothika",
+  groom: "Saiteja",
+  bride: "Jyothika",
   date: "2027-02-14",
-  location: "Dehradun, Uttarakhand",
-  asOfDate: "2027-01-03",
+  location: "Hyderabad, Telangana",
+  timeZone: "Asia/Kolkata",
   events,
   tasks,
-  guests: { totalGroups: 84, responseCount: 52 },
+  guests: { totalGroups: 4, responseCount: 3 },
 };
 
 export function formatDemoDate(date: string, options: Intl.DateTimeFormatOptions) {

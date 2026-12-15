@@ -65,8 +65,9 @@ const navigation: readonly { label: string; destinations: readonly Destination[]
   },
 ];
 
-export function WorkspaceNavigation({ currentPath, onRequestLeave, onNavigateAway }: {
+export function WorkspaceNavigation({ currentPath, demo = false, onRequestLeave, onNavigateAway }: {
   currentPath: WorkspacePath;
+  demo?: boolean;
   onRequestLeave?: (leave: () => void) => void;
   onNavigateAway?: () => void;
 }) {
@@ -75,6 +76,8 @@ export function WorkspaceNavigation({ currentPath, onRequestLeave, onNavigateAwa
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const selectedPath = navigation.some(({ destinations }) => destinations.some(({ href }) => href === pathname)) ? pathname : currentPath;
+  const sections = demo ? navigation.filter(({ label }) => label !== "Wedding experience") : navigation;
+  const navigationId = demo ? "demo-workspace-navigation" : "private-workspace-navigation";
 
   function closeMenuAndRestoreFocus() {
     setMenuOpen(false);
@@ -91,7 +94,7 @@ export function WorkspaceNavigation({ currentPath, onRequestLeave, onNavigateAwa
         ref={menuButton}
         className={styles.menuButton}
         aria-expanded={menuOpen}
-        aria-controls="private-workspace-navigation"
+        aria-controls={navigationId}
         onClick={() => setMenuOpen((open) => !open)}
       >
         <span>{menuOpen ? "Close workspace menu" : "Workspace menu"}</span>
@@ -99,15 +102,25 @@ export function WorkspaceNavigation({ currentPath, onRequestLeave, onNavigateAwa
       </button>
       <nav
         className={styles.navigation}
-        id="private-workspace-navigation"
+        id={navigationId}
         data-open={menuOpen}
         aria-label="Wedding workspace"
       >
-        {navigation.map(({ label, destinations }) => (
+        {sections.map(({ label, destinations }) => (
           <div className={styles.navGroup} key={label}>
             <p className={styles.groupLabel}>{label}</p>
             <ul aria-label={label}>
               {destinations.map(({ label, href, items }) => {
+                if (demo) {
+                  const destination = href ? `/demo${href.slice(4)}` : label === "Invitation delivery" ? "/demo/invitations" : null;
+                  const isPreview = (destination === "/demo/invitations" || destination === "/demo/photos")
+                    && pathname === `${destination}/guest`;
+                  return destination && <li key={label}>
+                    <Link className={styles.navRow} href={destination}
+                      aria-current={pathname === destination ? "page" : isPreview ? "location" : undefined}
+                      onClick={() => setMenuOpen(false)}>{label}</Link>
+                  </li>;
+                }
                 if (!href) return (
                   <li key={label}>
                     {items ? (

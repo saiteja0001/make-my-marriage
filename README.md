@@ -1,7 +1,7 @@
 # Make My Marriage
 
 A wedding planning workspace for couples and their families. The public demo
-uses sample wedding data, including a countdown based on a fixed planning date.
+uses sample wedding data, including a countdown to the sample wedding date.
 Organisers can create an account, set up a wedding, and open their private
 wedding overview.
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The homepage, demo, and health
+Open [localhost:3001](http://localhost:3001). The homepage, demo, and health
 route run without environment variables. For accounts, copy `.env.example`
 to the Git-ignored `.env.local` and set `MONGODB_URI` to a development
 database and `SESSION_SECRET` to a private, random value. `SESSION_TTL_DAYS`
@@ -85,8 +85,12 @@ live discovery. The app saves the Place ID and organiser-entered details.
 | `/member-invitations/[token]` | Sign in or create an account and accept a wedding invitation |
 | `POST /api/wedding` | Create a wedding and its first Admin membership |
 | `PATCH /api/wedding` | Update submitted wedding fields as an Admin or Manager |
-| `/demo` | Public sample wedding overview and countdown |
-| `/demo/events`, `/demo/tasks` | Read-only sample schedule and checklist |
+| `/demo` | Public sample workspace for Saiteja & Jyothika, with the wedding countdown and feature navigation |
+| `/demo/events`, `/demo/tasks`, `/demo/guests`, `/demo/guests/rsvps` | Sample schedule, checklist, guest groups, and responses |
+| `/demo/invitations`, `/demo/invitations/guest` | Sample invitation delivery and a local RSVP interaction |
+| `/demo/expenses`, `/demo/vendors`, `/demo/vendors/discover` | Sample expenses, vendor directory, and discovery results |
+| `/demo/photos`, `/demo/photos/guest` | Sample organiser and guest galleries, with a downloadable QR |
+| `/demo/edit`, `/demo/members`, `/demo/onboarding` | Sample wedding details, roles, and account setup preview |
 | `/api/health` | Application liveness. Returns HTTP 200 with `{"data":{"status":"ok"}}`. |
 
 ## Checks

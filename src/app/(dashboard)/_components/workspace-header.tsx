@@ -4,8 +4,9 @@ import { memberRoleLabels, type MemberRole } from "@/modules/wedding/member-role
 import styles from "../workspace.module.css";
 import { LogoutButton } from "./logout-button";
 
-export function WorkspaceHeader({ member, onRequestLeave, onNavigateAway }: {
+export function WorkspaceHeader({ member, demo, onRequestLeave, onNavigateAway }: {
   member?: { name: string; role: MemberRole };
+  demo?: boolean;
   onRequestLeave?: (leave: () => void) => void;
   onNavigateAway?: () => void;
 }) {
@@ -28,7 +29,10 @@ export function WorkspaceHeader({ member, onRequestLeave, onNavigateAway }: {
             <span className={styles.membershipRole}>{memberRoleLabels[member.role]}</span>
           </p>
         )}
-        <LogoutButton className={styles.logout} onRequestLeave={onRequestLeave} onLoggedOut={onNavigateAway} />
+        {demo ? <>
+          <span className={styles.membershipRole}>Demo workspace</span>
+          <Link href="/signup" className={styles.logout}>Create your wedding</Link>
+        </> : <LogoutButton className={styles.logout} onRequestLeave={onRequestLeave} onLoggedOut={onNavigateAway} />}
       </div>
     </header>
   );
